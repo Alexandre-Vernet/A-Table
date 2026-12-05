@@ -4,3 +4,28 @@
 /api/target/
 /api/src/main/resources/application.properties
 /a-table/.idea/
+a-table-app/.angular/
+.angular/
+
+# Compiled output
+a-table-app/dist
+a-table-app/tmp
+a-table-app/out-tsc
+a-table-app/bazel-out
+
+# Node
+a-table-app/node_modules
+a-table-app/npm-debug.log
+a-table-app/yarn-error.log
+
+
+# Miscellaneous
+a-table-app/.angular/cache
+a-table-app.sass-cache/
+a-table-app/connect.lock
+a-table-app/coverage
+a-table-app/libpeerconnection.log
+a-table-apptestem.log
+a-table-app/typings
+
+a-table-app/.idea

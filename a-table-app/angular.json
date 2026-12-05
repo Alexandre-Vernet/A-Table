@@ -83,14 +83,7 @@
                     "builder": "@angular-builders/jest:run",
                     "options": {
                         "tsConfig": "tsconfig.spec.json",
-                        "assets": [
-                            "src/favicon.ico",
-                            "src/assets",
-                            "public"
-                        ],
-                        "styles": [
-                            "src/styles.scss"
-                        ]
+                        "zoneless": false
                     }
                 }
             }

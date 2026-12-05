@@ -1,46 +1,35 @@
 package com.a_table.config.mapper;
 
+import com.a_table.recipe.Recipe;
+import com.a_table.recipe.RecipeEntity;
 import com.a_table.user.User;
 import com.a_table.user.UserEntity;
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
-@Component
-public class UserMapper {
+@Mapper(componentModel = "spring")
+public abstract class UserMapper {
 
-    @Resource
-    RecipeMapper recipeMapper;
+    @Autowired
+    protected RecipeMapper recipeMapper;
 
-    public User entityToDto(UserEntity userEntity) {
-        return User.builder()
-                .id(userEntity.getId())
-                .email(userEntity.getEmail())
-                .lastName(userEntity.getLastName())
-                .firstName(userEntity.getFirstName())
-                .recipes(
-                        userEntity.getRecipes().stream()
-                                .map(recipe -> recipeMapper.entityToDto(recipe))
-                                .toList()
-                )
-                .isAccountActive(userEntity.getIsAccountActive())
-                .build();
-    }
+    // password is intentionally never mapped to the DTO: the hashed password must
+    // never leave the API in a response body.
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "recipes", qualifiedByName = "recipesToDto")
+    public abstract User entityToDto(UserEntity userEntity);
 
-    public UserEntity dtoToEntity(User user) {
-        return UserEntity.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .password(user.getPassword())
-                .lastName(user.getLastName())
-                .firstName(user.getFirstName())
-                .isAccountActive(user.getIsAccountActive())
-                .build();
-    }
+    public abstract List<User> entityToDtoList(List<UserEntity> userEntityList);
 
+    @Mapping(target = "recipes", ignore = true)
+    public abstract UserEntity dtoToEntity(User user);
 
-    public List<User> entityToDtoList(List<UserEntity> userEntity) {
-        return userEntity.stream().map(this::entityToDto).toList();
+    @Named("recipesToDto")
+    protected List<Recipe> recipesToDto(List<RecipeEntity> recipeEntities) {
+        return recipeMapper.entityToDtoList(recipeEntities);
     }
 }

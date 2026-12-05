@@ -6,6 +6,7 @@ import com.a_table.user.User;
 import com.a_table.exception.InvalidCategoryException;
 import com.a_table.exception.RecipeCantBeDeleted;
 import com.a_table.exception.RecipeNotFoundException;
+import com.a_table.recipesaved.RecipeSavedRepository;
 import com.a_table.recipestep.RecipeStepEntity;
 import com.a_table.user.UserService;
 import com.a_table.utils.ImageUtils;
@@ -35,6 +36,9 @@ public class RecipeService {
 
     @Resource
     UserMapper userMapper;
+
+    @Resource
+    RecipeSavedRepository recipeSavedRepository;
 
     public Paginate<Recipe> getRecipes(int page, int size, @Nullable() String category, @Nullable String search) {
         Pageable pageable = PageRequest.of(page, size);
@@ -130,6 +134,10 @@ public class RecipeService {
             throw new RecipeCantBeDeleted();
         }
 
+        // Other users may still have this recipe bookmarked (RecipeSaved). Since deleteById()
+        // below is a bulk JPQL delete, JPA cascades are not triggered, so those rows must be
+        // cleaned up explicitly or the delete fails with a foreign key violation.
+        recipeSavedRepository.deleteAllByRecipe_Id(recipeEntity.getId());
         recipeRepository.deleteById(recipeEntity.getId());
     }
 }

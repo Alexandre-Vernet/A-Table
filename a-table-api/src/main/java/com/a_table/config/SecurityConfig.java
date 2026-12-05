@@ -28,14 +28,19 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth ->
+                        // NB: server.servlet.context-path=/api is already stripped by the servlet
+                        // container before Spring Security matches the request, so patterns below
+                        // must NOT be prefixed with "/api" (a previous version of this config used
+                        // "/api/..." patterns that could never match, leaving every one of these
+                        // routes effectively public - see audit notes).
                         auth
-                                .requestMatchers(HttpMethod.POST, "/api/recipe").authenticated()
-                                .requestMatchers(HttpMethod.PUT, "/api/recipe/**").authenticated()
-                                .requestMatchers(HttpMethod.DELETE, "/api/recipe/**").authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
-                                .requestMatchers(HttpMethod.PATCH, "/api/users/deactivate").authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/recipe-saved").authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/user-recipes").authenticated()
+                                .requestMatchers(HttpMethod.POST, "/recipe/**").authenticated()
+                                .requestMatchers(HttpMethod.PUT, "/recipe/**").authenticated()
+                                .requestMatchers(HttpMethod.DELETE, "/recipe/**").authenticated()
+                                .requestMatchers(HttpMethod.GET, "/users/me").authenticated()
+                                .requestMatchers(HttpMethod.GET, "/users/deactivate").authenticated()
+                                .requestMatchers(HttpMethod.GET, "/recipe-saved/**").authenticated()
+                                .requestMatchers(HttpMethod.POST, "/recipe-saved/**").authenticated()
                                 .anyRequest().permitAll())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)

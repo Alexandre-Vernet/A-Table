@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { User } from '../../dto/User';
@@ -19,8 +19,8 @@ import { RecipeGrid } from '../../recipe/recipe-grid/recipe-grid';
     ],
     templateUrl: './user-profile.html',
     styleUrl: './user-profile.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    encapsulation: ViewEncapsulation.None
+    encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class UserProfile implements OnInit {
 

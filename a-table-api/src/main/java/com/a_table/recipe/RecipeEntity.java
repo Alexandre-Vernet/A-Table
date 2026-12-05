@@ -14,6 +14,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -54,11 +55,16 @@ public class RecipeEntity {
     @JoinColumn(name = "user_id")
     UserEntity user;
 
+    // @BatchSize avoids an N+1 query pattern when a page of recipes is mapped to DTOs:
+    // instead of one SELECT per recipe for its ingredients/steps, Hibernate groups the lazy
+    // loads into batches of up to 20 parent ids.
     @Builder.Default
+    @BatchSize(size = 20)
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     List<IngredientEntity> ingredients = new ArrayList<>();
 
     @Builder.Default
+    @BatchSize(size = 20)
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     List<RecipeStepEntity> steps = new ArrayList<>();
 

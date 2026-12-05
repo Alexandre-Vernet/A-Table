@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { Menubar } from 'primeng/menubar';
 import { MenuItem } from 'primeng/api';
 import { Router, RouterLink } from '@angular/router';
@@ -6,6 +6,7 @@ import { UserService } from '../services/user.service';
 import { User } from '../dto/User';
 import { AlertService } from '../services/alert.service';
 import { Ripple } from 'primeng/ripple';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'app-navbar',
@@ -15,13 +16,15 @@ import { Ripple } from 'primeng/ripple';
         RouterLink
     ],
     templateUrl: './navbar.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './navbar.scss'
+    styleUrl: './navbar.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class Navbar implements OnInit {
 
     items: MenuItem[] = [];
     user: User;
+
+    private readonly destroyRef = inject(DestroyRef);
 
     constructor(
         private readonly router: Router,
@@ -40,6 +43,7 @@ export class Navbar implements OnInit {
         ];
 
         this.userService.user$
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: (user) => {
                     if (user) {

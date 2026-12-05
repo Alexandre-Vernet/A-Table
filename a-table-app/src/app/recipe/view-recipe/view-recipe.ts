@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe } from '../../dto/Recipe';
@@ -31,8 +32,8 @@ import { catchError, combineLatest, of, switchMap } from 'rxjs';
     templateUrl: './view-recipe.html',
     styleUrl: './view-recipe.scss',
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.Eager,
-    providers: [ConfirmationService]
+    providers: [ConfirmationService],
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ViewRecipe implements OnInit {
 
@@ -42,6 +43,8 @@ export class ViewRecipe implements OnInit {
     user: User;
 
     isRecipeSaved = false;
+
+    private readonly destroyRef = inject(DestroyRef);
 
     constructor(
         private readonly route: ActivatedRoute,
@@ -70,6 +73,7 @@ export class ViewRecipe implements OnInit {
             this.userService.user$
                 .pipe(catchError(() => of(null)))
         ])
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: ([isRecipeSaved, user]) => {
                     this.isRecipeSaved = isRecipeSaved;
@@ -86,20 +90,19 @@ export class ViewRecipe implements OnInit {
         this.router.navigate(['recipe', 'update-recipe', this.recipe.id]);
     }
 
-    showDialogDeleteRecipe(recipe: Recipe) {
+    showDialogDeleteRecipe(event: Event, recipe: Recipe) {
         this.confirmationService.confirm({
             target: event.target as EventTarget,
             message: 'Voulez-vous vraiment supprimer cette recette ?',
             header: 'Supprimer la recette',
             icon: 'pi pi-info-circle',
-            rejectLabel: 'Cancel',
             rejectButtonProps: {
-                label: 'Cancel',
+                label: 'Annuler',
                 severity: 'secondary',
                 outlined: true,
             },
             acceptButtonProps: {
-                label: 'Delete',
+                label: 'Supprimer',
                 severity: 'danger',
             },
 

@@ -37,8 +37,8 @@ import { zeroToNull } from '../../utils/zeroToNull';
         ButtonDirective
     ],
     templateUrl: './create-recipe.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './create-recipe.scss'
+    styleUrl: './create-recipe.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class CreateRecipe implements OnInit {
 
@@ -65,7 +65,7 @@ export class CreateRecipe implements OnInit {
         image: new FormControl(null),
         note: new FormControl(null, [Validators.minLength(5), Validators.maxLength(200)]),
         ingredients: new FormArray([]),
-        steps: new FormControl(null, [Validators.required, Validators.minLength(5), Validators.max(50)]),
+        steps: new FormControl(null, [Validators.required, Validators.minLength(5)]),
     });
 
     updateRecipe: Recipe;
@@ -268,7 +268,7 @@ export class CreateRecipe implements OnInit {
 
     removeIngredient(index: number) {
         if (this.formCreateRecipe.controls.ingredients.length > 1) {
-            this.ingredientsControls.splice(index, 1);
+            this.ingredients.removeAt(index);
         } else {
             this.formCreateRecipe.controls.ingredients.reset();
         }

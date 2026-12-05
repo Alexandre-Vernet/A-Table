@@ -10,12 +10,13 @@ import { Subscription } from 'rxjs';
         Message
     ],
     templateUrl: './alert.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './alert.component.scss'
+    styleUrl: './alert.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AlertComponent implements OnInit, OnDestroy {
     alert: Alert;
     private subscription: Subscription;
+    private clearTimeoutId: ReturnType<typeof setTimeout>;
 
     constructor(private alertService: AlertService) {
     }
@@ -23,16 +24,18 @@ export class AlertComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.subscription = this.alertService.alert$
             .subscribe(alert => {
+                clearTimeout(this.clearTimeoutId);
                 this.alert = alert;
                 window.scroll(0, 0);
 
                 if (alert?.severity === 'success' || alert?.severity === 'info') {
-                    setTimeout(() => this.alertService.clear(), 4000);
+                    this.clearTimeoutId = setTimeout(() => this.alertService.clear(), 4000);
                 }
             });
     }
 
     ngOnDestroy() {
+        clearTimeout(this.clearTimeoutId);
         this.subscription.unsubscribe();
     }
 }
