@@ -109,7 +109,7 @@
 
     @if (user?.id === recipe.user.id) {
         <div class="flex justify-content-center align-items-center">
-            <p-button label="Supprimer" severity="danger" (click)="showDialogDeleteRecipe(recipe)"></p-button>
+            <p-button label="Supprimer" severity="danger" (click)="showDialogDeleteRecipe($event, recipe)"></p-button>
         </div>
     }
 }

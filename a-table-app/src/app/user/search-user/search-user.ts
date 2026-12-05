@@ -1,9 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { UserService } from '../../services/user.service';
 import { Select, SelectChangeEvent } from 'primeng/select';
 import { User } from '../../dto/User';
 import { Router } from '@angular/router';
+import { AlertService } from '../../services/alert.service';
 
 @Component({
     selector: 'app-search-user',
@@ -13,8 +14,8 @@ import { Router } from '@angular/router';
         Select
     ],
     templateUrl: './search-user.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './search-user.scss'
+    styleUrl: './search-user.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SearchUser {
 
@@ -24,17 +25,21 @@ export class SearchUser {
 
     constructor(
         private readonly userService: UserService,
-        private readonly router: Router
+        private readonly router: Router,
+        private readonly alertService: AlertService
     ) {
     }
 
     searchUser() {
         this.userService.searchUser(this.search)
-            .subscribe(users => {
-                this.users = users.map(user => ({
-                    ...user,
-                    displayName: `${ user.firstName } ${ user.lastName }`
-                }));
+            .subscribe({
+                next: (users) => {
+                    this.users = users.map(user => ({
+                        ...user,
+                        displayName: `${ user.firstName } ${ user.lastName }`
+                    }));
+                },
+                error: () => this.alertService.showError('Impossible de rechercher des utilisateurs')
             });
     }
 

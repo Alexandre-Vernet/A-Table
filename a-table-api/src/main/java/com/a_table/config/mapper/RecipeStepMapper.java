@@ -2,25 +2,21 @@ package com.a_table.config.mapper;
 
 import com.a_table.recipestep.RecipeStep;
 import com.a_table.recipestep.RecipeStepEntity;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-@Component
-public class RecipeStepMapper {
+@Mapper(componentModel = "spring")
+public interface RecipeStepMapper {
 
-    public RecipeStepEntity dtoToEntity(RecipeStep recipeStep) {
-        return RecipeStepEntity.builder()
-                .id(recipeStep.getId())
-                .stepNumber(recipeStep.getStepNumber())
-                .description(recipeStep.getDescription())
-                .build();
-    }
+    @Mapping(target = "recipe", ignore = true)
+    RecipeStep entityToDto(RecipeStepEntity recipeStepEntity);
 
-    public List<RecipeStepEntity> dtoToEntity(List<RecipeStep> recipeStepList) {
-        return recipeStepList.stream()
-                .map(this::dtoToEntity)
-                .collect(Collectors.toList());
-    }
+    List<RecipeStep> entityToDtoList(List<RecipeStepEntity> recipeStepEntityList);
+
+    @Mapping(target = "recipe", ignore = true)
+    RecipeStepEntity dtoToEntity(RecipeStep recipeStep);
+
+    List<RecipeStepEntity> dtoToEntity(List<RecipeStep> recipeStepList);
 }

@@ -6,7 +6,7 @@ section {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, $cream, adjust-color($orange, $lightness: 30%));
+    background: linear-gradient(135deg, $cream, color.adjust($orange, $lightness: 30%));
     padding: 2rem;
 }
 

@@ -12,6 +12,8 @@ public interface RecipeSavedRepository extends JpaRepository<RecipeSavedEntity, 
 
     RecipeSavedEntity findByUserAndRecipe(UserEntity user, RecipeEntity recipe);
 
+    void deleteAllByRecipe_Id(Long recipeId);
+
     @Query(value = """
             SELECT r FROM RecipeEntity r
                 LEFT JOIN r.recipeSaved rs

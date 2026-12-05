@@ -6,7 +6,6 @@ services:
       - a-table-network
     ports:
       - "3010:80"
-      - "3011:443"
 
   a-table-api:
     image: alexv31/a-table:api
@@ -38,10 +37,9 @@ services:
       - a-table-network
     ports:
       - "4010:80"
-      - "4011:443"
 
   a-table-db:
-    image: postgres
+    image: postgres:17
     restart: always
     networks:
       - a-table-network
@@ -51,7 +49,8 @@ services:
       - POSTGRES_PASSWORD=a-table-dev
     ports:
       - "5010:5432"
-      - "5011:443"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
 volumes:
   postgres_data:

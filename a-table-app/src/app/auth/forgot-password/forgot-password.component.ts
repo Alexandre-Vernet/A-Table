@@ -1,4 +1,4 @@
-import { Component, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
@@ -9,7 +9,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import emailjs from '@emailjs/browser';
 import { environment } from '../../../environments/environment';
 import { AlertService } from '../../services/alert.service';
-import { filter, map, of, Subject, switchMap, tap } from 'rxjs';
+import { filter, map, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -17,13 +17,13 @@ import { AuthService } from '../../services/auth.service';
     imports: [CommonModule, Button, Dialog, FloatLabel, InputText, Message, ReactiveFormsModule],
     templateUrl: './forgot-password.component.html',
     styleUrl: './forgot-password.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: true
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ForgotPasswordComponent {
 
     @Input() showDialogForgotPassword = false;
-    @Output() showDialogForgotPasswordChange = new Subject<void>();
+    @Output() showDialogForgotPasswordChange = new EventEmitter<void>();
 
     email = new FormControl('', Validators.email);
 
@@ -62,7 +62,7 @@ export class ForgotPasswordComponent {
                         },
                         () => {
                             this.isLoading = false;
-                            this.alertService.showError('Une erreur s`est produite lors de l`envoi de l`email');
+                            this.alertService.showError('Une erreur s\'est produite lors de l\'envoi de l\'email');
                         }
                     );
                 },
@@ -82,6 +82,6 @@ export class ForgotPasswordComponent {
     }
 
     closeModal() {
-        this.showDialogForgotPasswordChange.next();
+        this.showDialogForgotPasswordChange.emit();
     }
 }

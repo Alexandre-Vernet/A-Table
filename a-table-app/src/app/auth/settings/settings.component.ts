@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserService } from '../../services/user.service';
 import { User } from '../../dto/User';
 import { FloatLabel } from 'primeng/floatlabel';
@@ -26,8 +27,8 @@ import { ConfirmDialog } from 'primeng/confirmdialog';
     ],
     providers: [ConfirmationService],
     templateUrl: './settings.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './settings.component.scss'
+    styleUrl: './settings.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SettingsComponent implements OnInit {
 
@@ -39,6 +40,8 @@ export class SettingsComponent implements OnInit {
         lastName: new FormControl(null, [Validators.minLength(3), Validators.maxLength(50)]),
     });
 
+    private readonly destroyRef = inject(DestroyRef);
+
     constructor(
         private readonly userService: UserService,
         private readonly router: Router,
@@ -49,11 +52,16 @@ export class SettingsComponent implements OnInit {
 
     ngOnInit() {
         this.userService.user$
-            .subscribe(user => this.formSignUp.patchValue({
-                firstName: user.firstName,
-                lastName: user.lastName,
-                email: user.email,
-            }));
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(user => {
+                if (user) {
+                    this.formSignUp.patchValue({
+                        firstName: user.firstName,
+                        lastName: user.lastName,
+                        email: user.email,
+                    });
+                }
+            });
     }
 
     updateUser() {
@@ -80,7 +88,7 @@ export class SettingsComponent implements OnInit {
 
         this.userService.updateUser(user)
             .subscribe({
-                next: () => this.alertService.showSuccess('Vos informations ont étés mise à jour avec succès'),
+                next: () => this.alertService.showSuccess('Vos informations ont été mises à jour avec succès'),
                 error: (err) => this.alertService.showError(err?.error?.message ?? 'Impossible de mettre à jour vos informations'),
             });
     }

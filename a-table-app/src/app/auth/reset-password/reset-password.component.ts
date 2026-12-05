@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgClass } from '@angular/common';
@@ -24,8 +24,8 @@ import { AuthService } from '../../services/auth.service';
         Message,
         Password
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: true
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ResetPasswordComponent implements OnInit {
     formResetPassword = new FormGroup({
@@ -65,12 +65,12 @@ export class ResetPasswordComponent implements OnInit {
         if (!this.formResetPassword.valid) {
             return;
         }
-        this.isLoading = true;
         const { newPassword, confirmPassword } = this.formResetPassword.value;
         if (newPassword !== confirmPassword) {
-            this.formResetPassword.setErrors({ error: 'Passwords do not match' });
+            this.formResetPassword.setErrors({ error: 'Les mots de passe ne correspondent pas' });
             return;
         }
+        this.isLoading = true;
         this.resetPassword();
     }
 

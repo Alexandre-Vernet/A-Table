@@ -34,15 +34,15 @@ public class RecipeSavedService {
         Pageable pageable = PageRequest.of(page, size);
         Page<RecipeEntity> recipeEntityPage;
 
-        UserEntity userEntity = userMapper.dtoToEntity(userService.getCurrentUser());
+        Long userId = userService.getCurrentUser().getId();
         if (category != null && search == null) {
-            recipeEntityPage = recipeSavedRepository.findByUserAndCategory(userEntity.getId(), category, pageable);
+            recipeEntityPage = recipeSavedRepository.findByUserAndCategory(userId, category, pageable);
         } else if (category == null && search != null) {
-            recipeEntityPage = recipeSavedRepository.findByUserAndSearch(userEntity.getId(), search, pageable);
+            recipeEntityPage = recipeSavedRepository.findByUserAndSearch(userId, search, pageable);
         } else if (category != null) {
-            recipeEntityPage = recipeSavedRepository.findAllBySearchAndCategoryIgnoreAccent(userEntity.getId(), search, category, pageable);
+            recipeEntityPage = recipeSavedRepository.findAllBySearchAndCategoryIgnoreAccent(userId, search, category, pageable);
         } else {
-            recipeEntityPage = recipeSavedRepository.findByUser(userEntity.getId(), pageable);
+            recipeEntityPage = recipeSavedRepository.findByUser(userId, pageable);
         }
 
         return new Paginate<>(

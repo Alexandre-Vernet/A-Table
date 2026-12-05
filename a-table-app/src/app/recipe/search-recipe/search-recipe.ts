@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnInit, Output } from '@angular/core';
-import { Subject } from 'rxjs';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { catchError, EMPTY, Subject, switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { Select, SelectChangeEvent } from 'primeng/select';
 import { User } from '../../dto/User';
 import { UserService } from '../../services/user.service';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AlertService } from '../../services/alert.service';
 
 @Component({
     selector: 'app-search-recipe',
@@ -14,14 +15,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
         Select
     ],
     templateUrl: './search-recipe.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './search-recipe.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SearchRecipe implements OnInit {
 
     @Input() hideOverlay$ = new Subject<void>();
     @Input() searchUser$ = new Subject<void>;
-    @Output() searchRecipes$ = new Subject<string>();
+    @Output() searchRecipes$ = new EventEmitter<string>();
     search: string;
 
     users: User[] = [];
@@ -29,21 +30,30 @@ export class SearchRecipe implements OnInit {
     constructor(
         private readonly userService: UserService,
         private readonly router: Router,
+        private readonly alertService: AlertService,
         private readonly destroyRef: DestroyRef
     ) {
     }
 
     ngOnInit() {
         this.searchUser$
-            .subscribe(() => {
-                this.userService.searchUser(this.search)
-                    .subscribe(users => {
-                        this.showOverlayContent();
-                        this.users = users.map(user => ({
-                            ...user,
-                            displayName: `${ user.firstName } ${ user.lastName }`
-                        }));
-                    });
+            .pipe(
+                switchMap(() => this.userService.searchUser(this.search)
+                    .pipe(
+                        catchError(() => {
+                            this.alertService.showError('Impossible de rechercher des utilisateurs');
+                            return EMPTY;
+                        })
+                    )
+                ),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe((users) => {
+                this.showOverlayContent();
+                this.users = users.map(user => ({
+                    ...user,
+                    displayName: `${ user.firstName } ${ user.lastName }`
+                }));
             });
 
         this.hideOverlay$
@@ -52,12 +62,12 @@ export class SearchRecipe implements OnInit {
     }
 
     onSearchChange() {
-        this.searchRecipes$.next(this.search);
+        this.searchRecipes$.emit(this.search);
     }
 
     clearSearch() {
         this.search = null;
-        this.searchRecipes$.next(null);
+        this.searchRecipes$.emit(null);
         this.hideOverlayContent();
     }
 

@@ -24,8 +24,8 @@ import { AlertService } from '../../services/alert.service';
     ],
     templateUrl: './recipes-saved.html',
     styleUrl: './recipes-saved.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    encapsulation: ViewEncapsulation.None
+    encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RecipesSaved implements OnInit {
 
