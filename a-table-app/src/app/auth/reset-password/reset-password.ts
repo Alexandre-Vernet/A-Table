@@ -1,33 +1,34 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgClass } from '@angular/common';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { FloatLabel } from 'primeng/floatlabel';
+import { InputPassword } from 'primeng/inputpassword';
 import { Message } from 'primeng/message';
-import { Password } from 'primeng/password';
 import { User } from '../../dto/User';
 import { AlertService } from '../../services/alert.service';
 import { AuthService } from '../../services/auth.service';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 @Component({
     selector: 'app-reset-password',
-    templateUrl: './reset-password.component.html',
-    styleUrls: ['./reset-password.component.scss'],
+    templateUrl: './reset-password.html',
+    styleUrls: ['./reset-password.scss'],
     imports: [
         ReactiveFormsModule,
         NgClass,
-        Button,
+        ButtonDirective,
         Dialog,
         FloatLabel,
-        Message,
-        Password
+        InputPassword,
+        Message
     ],
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager
 })
-export class ResetPasswordComponent implements OnInit {
+export class ResetPassword implements OnInit {
     formResetPassword = new FormGroup({
         newPassword: new FormControl('', [Validators.required, Validators.minLength(6)]),
         confirmPassword: new FormControl('', [Validators.required, Validators.minLength(6)])
@@ -37,13 +38,10 @@ export class ResetPasswordComponent implements OnInit {
 
     isLoading = false;
 
-    constructor(
-        private readonly authService: AuthService,
-        private readonly router: Router,
-        private readonly activatedRoute: ActivatedRoute,
-        private readonly alertService: AlertService
-    ) {
-    }
+    private readonly authService = inject(AuthService);
+    private readonly router = inject(Router);
+    private readonly activatedRoute = inject(ActivatedRoute);
+    private readonly alertService = inject(AlertService);
 
     ngOnInit() {
         const token = this.activatedRoute.snapshot.queryParamMap.get('token');
@@ -86,7 +84,7 @@ export class ResetPasswordComponent implements OnInit {
                     this.router.navigate(['/auth/login']);
                 },
                 error: (err) => {
-                    this.formResetPassword.setErrors({ error: err.error.message ?? 'Une erreur s\'est produite' });
+                    this.formResetPassword.setErrors({ error: getErrorMessage(err, 'Une erreur s\'est produite') });
                     this.isLoading = false;
                 }
             });

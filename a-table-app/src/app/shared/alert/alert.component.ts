@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AlertService } from '../../services/alert.service';
 import { Alert } from '../../dto/Alert';
 import { Message } from 'primeng/message';
@@ -10,7 +10,7 @@ import { Subscription } from 'rxjs';
         Message
     ],
     templateUrl: './alert.component.html',
-    styleUrl: './alert.component.scss',
+    styleUrl: './alert.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AlertComponent implements OnInit, OnDestroy {
@@ -18,8 +18,7 @@ export class AlertComponent implements OnInit, OnDestroy {
     private subscription: Subscription;
     private clearTimeoutId: ReturnType<typeof setTimeout>;
 
-    constructor(private alertService: AlertService) {
-    }
+    private readonly alertService = inject(AlertService);
 
     ngOnInit() {
         this.subscription = this.alertService.alert$

@@ -43,7 +43,7 @@ export const routes: Routes = [
             },
             {
                 path: 'settings',
-                loadComponent: () => import('./auth/settings/settings.component').then(m => m.SettingsComponent),
+                loadComponent: () => import('./auth/settings/settings').then(m => m.Settings),
                 canActivate: [authGuard]
             },
         ]
@@ -53,15 +53,15 @@ export const routes: Routes = [
         children: [
             {
                 path: 'login',
-                loadComponent: () => import('./auth/login/login.component').then(m => m.LoginComponent)
+                loadComponent: () => import('./auth/login/login').then(m => m.Login)
             },
             {
                 path: 'register',
-                loadComponent: () => import('./auth/register/register.component').then(m => m.RegisterComponent)
+                loadComponent: () => import('./auth/register/register').then(m => m.Register)
             },
             {
                 path: 'reset-password',
-                loadComponent: () => import('./auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
+                loadComponent: () => import('./auth/reset-password/reset-password').then(m => m.ResetPassword)
             },
             {
                 path: '**',

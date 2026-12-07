@@ -1,5 +1,9 @@
 @use "../../../colors" as *;
 
+.container {
+    max-width: 900px;
+}
+
 .steps {
     resize: none;
 }

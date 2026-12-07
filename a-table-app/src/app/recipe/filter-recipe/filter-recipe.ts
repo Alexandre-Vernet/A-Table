@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { categories } from '../categories';
 import { Popover } from 'primeng/popover';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 
 @Component({
     selector: 'app-filter-recipe',
     imports: [
         Popover,
-        Button,
+        ButtonDirective,
     ],
     templateUrl: './filter-recipe.html',
-    styleUrl: './filter-recipe.scss',
+    styleUrl: './filter-recipe.scss',
     changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FilterRecipe {

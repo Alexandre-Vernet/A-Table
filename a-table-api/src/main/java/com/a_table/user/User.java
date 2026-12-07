@@ -23,6 +23,7 @@ public class User {
     String firstName;
     String lastName;
 
+    @Builder.Default
     List<Recipe> recipes = new ArrayList<>();
 
     Boolean isAccountActive;

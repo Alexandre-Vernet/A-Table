@@ -5,6 +5,7 @@ import com.a_table.config.mapper.UserMapper;
 import com.a_table.user.User;
 import com.a_table.exception.InvalidCategoryException;
 import com.a_table.exception.RecipeCantBeDeleted;
+import com.a_table.exception.RecipeCantBeUpdated;
 import com.a_table.exception.RecipeNotFoundException;
 import com.a_table.recipesaved.RecipeSavedRepository;
 import com.a_table.recipestep.RecipeStepEntity;
@@ -98,6 +99,14 @@ public class RecipeService {
             throw new InvalidCategoryException();
         }
 
+        // A client could otherwise supply an id (its own or someone else's) for the recipe or
+        // its ingredients/steps; since these entities use IDENTITY generation, Spring Data JPA
+        // would treat a non-null id as "existing" and merge-overwrite that row instead of
+        // inserting a new one. Creation must always produce fresh rows.
+        recipe.setId(null);
+        recipe.getIngredients().forEach(i -> i.setId(null));
+        recipe.getSteps().forEach(s -> s.setId(null));
+
         recipe.setName(recipe.getName().trim());
         if (recipe.getNote() != null) {
             recipe.setNote(recipe.getNote().trim());
@@ -122,6 +131,12 @@ public class RecipeService {
 
     public Recipe updateRecipe(Long id, Recipe recipe) {
         RecipeEntity existingRecipe = recipeRepository.findById(id).orElseThrow(RecipeNotFoundException::new);
+
+        User currentUser = userService.getCurrentUser();
+        if (!currentUser.getId().equals(existingRecipe.getUser().getId())) {
+            throw new RecipeCantBeUpdated();
+        }
+
         recipeMapper.concat(recipe, existingRecipe);
         RecipeEntity updatedRecipe = recipeRepository.save(existingRecipe);
         return recipeMapper.entityToDto(updatedRecipe);

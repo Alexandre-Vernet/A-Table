@@ -10,9 +10,9 @@ import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
 import { provideServiceWorker } from '@angular/service-worker';
-import { provideAnimations } from "@angular/platform-browser/animations";
 import { MessageService } from "primeng/api";
 import { authInterceptor } from './auth/auth.interceptor';
+import { authExpiredInterceptor } from './auth/auth-expired.interceptor';
 import { CustomPreset } from './CustomPreset';
 import { loaderInterceptor } from './interceptor/loader-interceptor';
 import { environment } from '../environments/environment';
@@ -25,7 +25,7 @@ export const appConfig: ApplicationConfig = {
             scrollPositionRestoration: 'top',
             anchorScrolling: 'enabled'
         })),
-        provideHttpClient(withXhr(), withInterceptors([authInterceptor, loaderInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([authInterceptor, authExpiredInterceptor, loaderInterceptor])),
         providePrimeNG({
             license: environment.primeNgLicense,
             theme: {
@@ -36,7 +36,6 @@ export const appConfig: ApplicationConfig = {
             enabled: !isDevMode(),
             registrationStrategy: 'registerWhenStable:30000'
         }),
-        provideAnimations(),
         MessageService,
     ]
 };

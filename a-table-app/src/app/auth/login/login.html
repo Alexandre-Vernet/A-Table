@@ -34,7 +34,8 @@
             </button>
         </form>
         <div class="signup-link">
-                <span (click)="showDialogForgotPassword = true">
+                <span tabindex="0" role="button" (click)="showDialogForgotPassword = true"
+                      (keyup.enter)="showDialogForgotPassword = true">
                     <h3>Mot de passe oublié</h3>
                 </span>
             <a routerLink="/auth/register">

@@ -1,17 +1,20 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs';
 import { UserService } from '../../services/user.service';
 import { User } from '../../dto/User';
 import { FloatLabel } from 'primeng/floatlabel';
 import { InputText } from 'primeng/inputtext';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { Router } from '@angular/router';
 import { AlertService } from '../../services/alert.service';
-import { Password } from 'primeng/password';
+import { AuthService } from '../../services/auth.service';
+import { InputPassword } from 'primeng/inputpassword';
 import { Message } from 'primeng/message';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialog } from 'primeng/confirmdialog';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 @Component({
     selector: 'app-settings',
@@ -19,18 +22,18 @@ import { ConfirmDialog } from 'primeng/confirmdialog';
         FloatLabel,
         InputText,
         FormsModule,
-        Button,
+        ButtonDirective,
         ReactiveFormsModule,
-        Password,
+        InputPassword,
         Message,
         ConfirmDialog
     ],
     providers: [ConfirmationService],
-    templateUrl: './settings.component.html',
-    styleUrl: './settings.component.scss',
+    templateUrl: './settings.html',
+    styleUrl: './settings.scss',
     changeDetection: ChangeDetectionStrategy.Eager
 })
-export class SettingsComponent implements OnInit {
+export class Settings implements OnInit {
 
     formSignUp = new FormGroup({
         email: new FormControl(null, [Validators.required, Validators.email]),
@@ -41,14 +44,11 @@ export class SettingsComponent implements OnInit {
     });
 
     private readonly destroyRef = inject(DestroyRef);
-
-    constructor(
-        private readonly userService: UserService,
-        private readonly router: Router,
-        private readonly alertService: AlertService,
-        private readonly confirmationService: ConfirmationService
-    ) {
-    }
+    private readonly userService = inject(UserService);
+    private readonly router = inject(Router);
+    private readonly alertService = inject(AlertService);
+    private readonly authService = inject(AuthService);
+    private readonly confirmationService = inject(ConfirmationService);
 
     ngOnInit() {
         this.userService.user$
@@ -89,7 +89,7 @@ export class SettingsComponent implements OnInit {
         this.userService.updateUser(user)
             .subscribe({
                 next: () => this.alertService.showSuccess('Vos informations ont été mises à jour avec succès'),
-                error: (err) => this.alertService.showError(err?.error?.message ?? 'Impossible de mettre à jour vos informations'),
+                error: (err) => this.alertService.showError(getErrorMessage(err, 'Impossible de mettre à jour vos informations')),
             });
     }
 
@@ -117,13 +117,13 @@ export class SettingsComponent implements OnInit {
 
     private deactivateAccount() {
         this.userService.deactivateAccount()
+            .pipe(switchMap(() => this.authService.logout()))
             .subscribe({
                 next: () => {
                     this.router.navigateByUrl('/');
-                    this.userService.signOut();
                     this.alertService.showSuccess('Votre compte a bien été désactivé');
                 },
-                error: (err) => this.alertService.showError(err?.error?.message ?? 'Impossible de désactiver votre compte')
+                error: (err) => this.alertService.showError(getErrorMessage(err, 'Impossible de désactiver votre compte'))
             })
     }
 }

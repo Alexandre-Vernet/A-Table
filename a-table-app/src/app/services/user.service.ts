@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { User } from '../dto/User';
 import { BehaviorSubject, catchError, of, tap } from 'rxjs';
@@ -10,22 +10,15 @@ import { AlertService } from './alert.service';
 })
 export class UserService {
 
-    userUrl = environment.userUrl();
+    private readonly http = inject(HttpClient);
+    private readonly alertService = inject(AlertService);
 
-    private user = new BehaviorSubject<User>(null);
+    private readonly userUrl = environment.userUrl();
+
+    private readonly user = new BehaviorSubject<User>(null);
     user$ = this.user.asObservable();
 
-    constructor(
-        private readonly http: HttpClient,
-        private readonly alertService: AlertService,
-    ) {
-    }
-
     getCurrentUser() {
-        if (!localStorage.getItem('token')) {
-            return of(null);
-        }
-
         if (this.user?.value) {
             return of(this.user.value);
         }
@@ -60,8 +53,9 @@ export class UserService {
     }
 
 
+    // Clears the local session state only; the httpOnly cookie itself can only be cleared by
+    // the server, see AuthService.logout().
     signOut() {
-        localStorage.removeItem('token');
         this.user.next(null);
     }
 

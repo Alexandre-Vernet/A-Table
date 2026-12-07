@@ -7,13 +7,14 @@ import { TitleCasePipe } from '@angular/common';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { TimeConvertPipe } from "../../pipes/time-convert-pipe";
 import { AlertService } from "../../services/alert.service";
-import { Button } from "primeng/button";
+import { ButtonDirective } from "primeng/button";
 import { ConfirmDialog } from "primeng/confirmdialog";
 import { ConfirmationService } from "primeng/api";
 import { UserService } from '../../services/user.service';
 import { User } from '../../dto/User';
 import { RecipeSavedService } from '../../services/recipe-saved.service';
 import { catchError, combineLatest, of, switchMap } from 'rxjs';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 @Component({
     selector: 'app-view-recipe',
@@ -25,14 +26,14 @@ import { catchError, combineLatest, of, switchMap } from 'rxjs';
         TabPanels,
         TabPanel,
         TimeConvertPipe,
-        Button,
+        ButtonDirective,
         ConfirmDialog,
         RouterLink
     ],
     templateUrl: './view-recipe.html',
     styleUrl: './view-recipe.scss',
     standalone: true,
-    providers: [ConfirmationService],
+    providers: [ConfirmationService],
     changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ViewRecipe implements OnInit {
@@ -45,17 +46,13 @@ export class ViewRecipe implements OnInit {
     isRecipeSaved = false;
 
     private readonly destroyRef = inject(DestroyRef);
-
-    constructor(
-        private readonly route: ActivatedRoute,
-        private readonly router: Router,
-        private readonly recipeService: RecipeService,
-        private readonly recipeSaved: RecipeSavedService,
-        private readonly alertService: AlertService,
-        private readonly confirmationService: ConfirmationService,
-        private readonly userService: UserService
-    ) {
-    }
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly recipeService = inject(RecipeService);
+    private readonly recipeSaved = inject(RecipeSavedService);
+    private readonly alertService = inject(AlertService);
+    private readonly confirmationService = inject(ConfirmationService);
+    private readonly userService = inject(UserService);
 
     ngOnInit() {
         const recipeId = this.route.snapshot.params['id'];
@@ -80,7 +77,7 @@ export class ViewRecipe implements OnInit {
                     this.user = user;
                 },
                 error: (err => {
-                    this.alertService.showError(err?.error?.message ?? 'Impossible d\'accéder à cette recette');
+                    this.alertService.showError(getErrorMessage(err, 'Impossible d\'accéder à cette recette'));
                     this.router.navigate(['/']);
                 })
             });
@@ -117,7 +114,7 @@ export class ViewRecipe implements OnInit {
                     this.router.navigate(['/']);
                     this.alertService.showSuccess('Recette supprimée avec succès');
                 },
-                error: (err => this.alertService.showError(err?.error?.message ?? 'Impossible de supprimer cette recette'))
+                error: (err => this.alertService.showError(getErrorMessage(err, 'Impossible de supprimer cette recette')))
             })
     }
 

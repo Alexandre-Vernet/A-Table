@@ -50,9 +50,11 @@ public class Recipe {
     private String note;
 
     @Valid
+    @Builder.Default
     private List<Ingredient> ingredients = new ArrayList<>();
 
     @Valid
+    @Builder.Default
     private List<RecipeStep> steps = new ArrayList<>();
 
     private User user;

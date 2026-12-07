@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { catchError, EMPTY, Subject, switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { Select, SelectChangeEvent } from 'primeng/select';
@@ -27,13 +27,10 @@ export class SearchRecipe implements OnInit {
 
     users: User[] = [];
 
-    constructor(
-        private readonly userService: UserService,
-        private readonly router: Router,
-        private readonly alertService: AlertService,
-        private readonly destroyRef: DestroyRef
-    ) {
-    }
+    private readonly userService = inject(UserService);
+    private readonly router = inject(Router);
+    private readonly alertService = inject(AlertService);
+    private readonly destroyRef = inject(DestroyRef);
 
     ngOnInit() {
         this.searchUser$

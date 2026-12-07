@@ -1,13 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { InputText } from 'primeng/inputtext';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from 'primeng/floatlabel';
 import { Textarea } from 'primeng/textarea';
 import { InputNumber } from 'primeng/inputnumber';
 import { Select } from 'primeng/select';
-import { Button, ButtonDirective } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { RecipeService } from '../../services/recipe.service';
-import { RecipeStep } from '../../dto/RecipeStep';
 import { Message } from 'primeng/message';
 import { Recipe } from '../../dto/Recipe';
 import { AlertService } from '../../services/alert.service';
@@ -15,11 +14,10 @@ import { FileSelectEvent, FileUpload } from 'primeng/fileupload';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { categories } from '../categories';
-import { Ingredient } from '../../dto/Ingredient';
 import { TableModule } from 'primeng/table';
 import { duplicateIngredientsValidator } from '../../validators/duplicate-ingredients.validator';
-import { emptyToNull } from '../../utils/emptyToNull';
-import { zeroToNull } from '../../utils/zeroToNull';
+import { getErrorMessage } from '../../utils/getErrorMessage';
+import { buildRecipeFromForm } from './buildRecipeFromForm';
 
 @Component({
     selector: 'app-create-recipe',
@@ -30,14 +28,13 @@ import { zeroToNull } from '../../utils/zeroToNull';
         Textarea,
         InputNumber,
         Select,
-        Button,
         Message,
         FileUpload,
         TableModule,
         ButtonDirective
     ],
     templateUrl: './create-recipe.html',
-    styleUrl: './create-recipe.scss',
+    styleUrl: './create-recipe.scss',
     changeDetection: ChangeDetectionStrategy.Eager
 })
 export class CreateRecipe implements OnInit {
@@ -70,7 +67,7 @@ export class CreateRecipe implements OnInit {
 
     updateRecipe: Recipe;
 
-    loading: boolean = false;
+    loading = false;
 
     units = [
         'g', 'kg',
@@ -100,13 +97,10 @@ export class CreateRecipe implements OnInit {
         return (this.formCreateRecipe.get('ingredients') as FormArray).controls;
     }
 
-    constructor(
-        private readonly recipeService: RecipeService,
-        private readonly alertService: AlertService,
-        private readonly router: Router,
-        private readonly activatedRoute: ActivatedRoute,
-    ) {
-    }
+    private readonly recipeService = inject(RecipeService);
+    private readonly alertService = inject(AlertService);
+    private readonly router = inject(Router);
+    private readonly activatedRoute = inject(ActivatedRoute);
 
     ngOnInit() {
         this.isResponsive = window.innerWidth < 500;
@@ -143,7 +137,7 @@ export class CreateRecipe implements OnInit {
                         });
                     },
                     error: (err) => {
-                        this.alertService.showError(err.error.message ?? 'Cette recette n\'existe pas');
+                        this.alertService.showError(getErrorMessage(err, 'Cette recette n\'existe pas'));
                         this.router.navigate(['/']);
                     }
                 });
@@ -165,57 +159,7 @@ export class CreateRecipe implements OnInit {
     submitCreateRecipe() {
         this.loading = true;
 
-        const {
-            name,
-            category,
-            nbPerson,
-            preparationTime,
-            cookingTime,
-            image,
-            note,
-            ingredients,
-            steps
-        } = this.formCreateRecipe.getRawValue();
-
-        const parsedIngredients: Ingredient[] = [];
-        ingredients.forEach((i: Ingredient) => {
-            const ingredient: Ingredient = {
-                name: `${ i.name.charAt(0).toUpperCase() }${ i.name.slice(1) }`,
-                quantity: i.quantity,
-                unit: i.unit
-            };
-
-            parsedIngredients.push(ingredient);
-        });
-
-
-        const recipeSteps: RecipeStep[] = [];
-
-        const castedSteps: string[] = steps.trim()
-            .split("\n\n")
-            .filter((s: string) => s.trim() !== '');
-        castedSteps.forEach((step, i) => {
-            const recipeStep: RecipeStep = {
-                stepNumber: i + 1,  // Start step to 1
-                description: step
-            };
-
-            recipeSteps.push(recipeStep);
-        });
-
-
-        const recipe: Recipe = {
-            id: this.updateRecipe && this.updateRecipe.id,
-            name: `${ name.charAt(0).toUpperCase() }${ name.slice(1) }`,
-            category: category.name,
-            nbPerson,
-            preparationTime: zeroToNull(preparationTime),
-            cookingTime: zeroToNull(cookingTime),
-            image,
-            note: emptyToNull(note),
-            ingredients: parsedIngredients,
-            steps: recipeSteps
-        };
+        const recipe = buildRecipeFromForm(this.formCreateRecipe.getRawValue(), this.updateRecipe?.id);
 
         if (this.updateRecipe) {
             this.recipeService.updateRecipe(recipe)

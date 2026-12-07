@@ -1,16 +1,17 @@
 package com.a_table.recipesaved;
 
 import com.a_table.recipe.RecipeEntity;
-import com.a_table.user.UserEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface RecipeSavedRepository extends JpaRepository<RecipeSavedEntity, Long> {
 
-    RecipeSavedEntity findByUserAndRecipe(UserEntity user, RecipeEntity recipe);
+    Optional<RecipeSavedEntity> findByUser_IdAndRecipe_Id(Long userId, Long recipeId);
 
     void deleteAllByRecipe_Id(Long recipeId);
 

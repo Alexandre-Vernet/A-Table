@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { UserService } from '../../services/user.service';
 import { Select, SelectChangeEvent } from 'primeng/select';
@@ -14,7 +14,7 @@ import { AlertService } from '../../services/alert.service';
         Select
     ],
     templateUrl: './search-user.html',
-    styleUrl: './search-user.scss',
+    styleUrl: './search-user.scss',
     changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SearchUser {
@@ -23,12 +23,9 @@ export class SearchUser {
 
     users: User[] = [];
 
-    constructor(
-        private readonly userService: UserService,
-        private readonly router: Router,
-        private readonly alertService: AlertService
-    ) {
-    }
+    private readonly userService = inject(UserService);
+    private readonly router = inject(Router);
+    private readonly alertService = inject(AlertService);
 
     searchUser() {
         this.userService.searchUser(this.search)

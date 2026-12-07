@@ -1,9 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { User } from '../dto/User';
-import { AuthRequest } from '../dto/AuthRequest';
 import { UserService } from './user.service';
 
 @Injectable({
@@ -11,25 +10,23 @@ import { UserService } from './user.service';
 })
 export class AuthService {
 
-    authUrl = environment.authUrl();
-    error = '';
+    private readonly http = inject(HttpClient);
+    private readonly userService = inject(UserService);
 
-    constructor(
-        private readonly http: HttpClient,
-        private readonly userService: UserService
-    ) {
-    }
+    private readonly authUrl = environment.authUrl();
 
     login(user: User) {
-        return this.http.post<AuthRequest>(`${ this.authUrl }/login`, user)
-            .pipe(
-                tap(auth => localStorage.setItem('token', auth.token)),
-                switchMap(() => this.userService.getCurrentUser())
-            );
+        return this.http.post<void>(`${ this.authUrl }/login`, user)
+            .pipe(switchMap(() => this.userService.getCurrentUser()));
     }
 
     register(user: User) {
         return this.http.post<User>(`${ this.authUrl }/register`, user);
+    }
+
+    logout() {
+        return this.http.post<void>(`${ this.authUrl }/logout`, null)
+            .pipe(tap(() => this.userService.signOut()));
     }
 
 

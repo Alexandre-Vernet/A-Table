@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { FloatLabel } from 'primeng/floatlabel';
 import { InputText } from 'primeng/inputtext';
@@ -14,13 +14,13 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
     selector: 'app-forgot-password',
-    imports: [CommonModule, Button, Dialog, FloatLabel, InputText, Message, ReactiveFormsModule],
-    templateUrl: './forgot-password.component.html',
-    styleUrl: './forgot-password.component.scss',
+    imports: [CommonModule, ButtonDirective, Dialog, FloatLabel, InputText, Message, ReactiveFormsModule],
+    templateUrl: './forgot-password.html',
+    styleUrl: './forgot-password.scss',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager
 })
-export class ForgotPasswordComponent {
+export class ForgotPassword {
 
     @Input() showDialogForgotPassword = false;
     @Output() showDialogForgotPasswordChange = new EventEmitter<void>();
@@ -29,11 +29,8 @@ export class ForgotPasswordComponent {
 
     isLoading = false;
 
-    constructor(
-        private readonly authService: AuthService,
-        private readonly alertService: AlertService
-    ) {
-    }
+    private readonly authService = inject(AuthService);
+    private readonly alertService = inject(AlertService);
 
     resetPassword() {
         const email = this.email.value;
@@ -68,7 +65,7 @@ export class ForgotPasswordComponent {
                 },
                 error: (err) => {
                     this.isLoading = false;
-                    if (err.error.code === 'USER_DOESNT_EXIST') {
+                    if (err?.error?.code === 'USER_DOESNT_EXIST') {
                         this.email.setErrors({
                             EMAIL_NOT_FOUND: true
                         });

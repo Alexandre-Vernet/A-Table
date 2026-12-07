@@ -251,11 +251,11 @@
 
                             <!-- Remove -->
                             <td>
-                                <p-button
+                                <button pButton
                                     size="small"
-                                    icon="pi pi-times"
+                                    iconOnly
                                     (click)="removeIngredient(i)"
-                                />
+                                ><i class="pi pi-times"></i></button>
                             </td>
 
                         </tr>
@@ -283,9 +283,15 @@
         </div>
 
 
-        <p-button type="submit" icon="pi pi-check" [label]="updateRecipe ? 'Mettre à jour' : 'Créer'"
-                  [loading]="loading"
-                  [disabled]="!formCreateRecipe.valid || loading"
-                  (click)="submitCreateRecipe()"/>
+        <button pButton type="submit"
+                [disabled]="!formCreateRecipe.valid || loading"
+                (click)="submitCreateRecipe()">
+            @if (loading) {
+                <i class="pi pi-spinner pi-spin"></i>
+            } @else {
+                <i class="pi pi-check"></i>
+            }
+            {{ updateRecipe ? 'Mettre à jour' : 'Créer' }}
+        </button>
     </form>
 </div>

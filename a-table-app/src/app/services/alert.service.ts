@@ -5,7 +5,7 @@ import { Alert } from '../dto/Alert';
 @Injectable({ providedIn: 'root' })
 export class AlertService {
 
-    private alertSubject = new ReplaySubject<Alert>(1);
+    private readonly alertSubject = new ReplaySubject<Alert>(1);
     alert$ = this.alertSubject.asObservable();
 
     showSuccess(message: string) {

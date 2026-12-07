@@ -1,15 +1,20 @@
 <div class="card flex justify-center">
-    <p-button [label]="label" type="button" icon="pi pi-filter" (click)="op.toggle($event)"/>
+    <button pButton type="button" (click)="op.toggle($event)">
+        <i class="pi pi-filter"></i>
+        {{ label }}
+    </button>
 
     <p-popover #op>
         <div class="flex flex-column">
             @for (category of categories; track category) {
-                <span class="flex items-center px-2 py-2 cursor-pointer"
-                      (click)="filterCategory(category); op.hide()">
+                <span class="flex items-center px-2 py-2 cursor-pointer" tabindex="0" role="button"
+                      (click)="filterCategory(category); op.hide()"
+                      (keyup.enter)="filterCategory(category); op.hide()">
                     {{ category }}
                 </span>
             }
-            <span class="px-2 py-2 cursor-pointer" (click)="resetFilter(); op.hide()">Réinitialiser</span>
+            <span class="px-2 py-2 cursor-pointer" tabindex="0" role="button" (click)="resetFilter(); op.hide()"
+                  (keyup.enter)="resetFilter(); op.hide()">Réinitialiser</span>
         </div>
     </p-popover>
 </div>

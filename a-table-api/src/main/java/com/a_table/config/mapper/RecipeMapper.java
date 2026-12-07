@@ -157,7 +157,11 @@ public abstract class RecipeMapper {
                     existing.setQuantity(dto.getQuantity());
                     existing.setUnit(dto.getUnit());
                 } else {
+                    // dto.getId() is non-null here but doesn't match any ingredient already on
+                    // this recipe (e.g. spoofed, or belonging to another recipe entirely) - force
+                    // a fresh insert rather than letting JPA merge into an unrelated existing row.
                     IngredientEntity newEntity = ingredientMapper.dtoToEntity(dto);
+                    newEntity.setId(null);
                     newEntity.setRecipe(existingRecipeEntity);
                     existingRecipeEntity.getIngredients().add(newEntity);
                 }
@@ -188,7 +192,9 @@ public abstract class RecipeMapper {
                     existing.setDescription(dto.getDescription());
                     existing.setStepNumber(dto.getStepNumber());
                 } else {
+                    // Same spoofed/foreign-id guard as for ingredients above.
                     RecipeStepEntity newEntity = recipeStepMapper.dtoToEntity(dto);
+                    newEntity.setId(null);
                     newEntity.setRecipe(existingRecipeEntity);
                     existingRecipeEntity.getSteps().add(newEntity);
                 }
