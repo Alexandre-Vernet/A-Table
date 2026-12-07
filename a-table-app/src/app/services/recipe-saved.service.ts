@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Recipe } from '../dto/Recipe';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
@@ -11,12 +11,9 @@ import { buildRecipeParams } from '../utils/buildRecipeParams';
 })
 export class RecipeSavedService {
 
-    recipeSavedUrl = environment.recipeSavedUrl();
+    private readonly http = inject(HttpClient);
 
-    constructor(
-        private readonly http: HttpClient
-    ) {
-    }
+    private readonly recipeSavedUrl = environment.recipeSavedUrl();
 
     getSavedRecipes(filter: Filter) {
         const params = buildRecipeParams(filter);

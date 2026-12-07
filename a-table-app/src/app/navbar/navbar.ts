@@ -1,11 +1,13 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { Menubar } from 'primeng/menubar';
 import { MenuItem } from 'primeng/api';
 import { Router, RouterLink } from '@angular/router';
 import { UserService } from '../services/user.service';
 import { User } from '../dto/User';
 import { AlertService } from '../services/alert.service';
+import { AuthService } from '../services/auth.service';
 import { Ripple } from 'primeng/ripple';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'app-navbar',
@@ -15,20 +17,19 @@ import { Ripple } from 'primeng/ripple';
         RouterLink
     ],
     templateUrl: './navbar.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './navbar.scss'
+    styleUrl: './navbar.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class Navbar implements OnInit {
 
     items: MenuItem[] = [];
     user: User;
 
-    constructor(
-        private readonly router: Router,
-        private readonly userService: UserService,
-        private readonly alertService: AlertService
-    ) {
-    }
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly router = inject(Router);
+    private readonly userService = inject(UserService);
+    private readonly alertService = inject(AlertService);
+    private readonly authService = inject(AuthService);
 
     ngOnInit() {
         const baseItems: MenuItem[] = [
@@ -40,6 +41,7 @@ export class Navbar implements OnInit {
         ];
 
         this.userService.user$
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: (user) => {
                     if (user) {
@@ -65,10 +67,12 @@ export class Navbar implements OnInit {
                                 label: 'Se déconnecter',
                                 icon: 'pi pi-sign-out',
                                 command: () => {
-                                    this.alertService.showSuccess('Vous avez été déconnecté');
-                                    this.items = baseItems;
-                                    this.userService.signOut();
-                                    this.router.navigate(['/']);
+                                    this.authService.logout()
+                                        .subscribe(() => {
+                                            this.alertService.showSuccess('Vous avez été déconnecté');
+                                            this.items = baseItems;
+                                            this.router.navigate(['/']);
+                                        });
                                 }
                             }
                         ];

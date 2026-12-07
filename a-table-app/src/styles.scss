@@ -33,4 +33,44 @@ a {
 
 .container {
     width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.search-filter-row {
+    width: 100%;
+}
+
+app-search-recipe input.p-select-label,
+app-search-user input.p-select-label {
+    cursor: text;
+}
+
+@media (min-width: 992px) {
+    .search-filter-row {
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    app-search-recipe .p-select,
+    app-search-user .p-select {
+        min-height: 48px;
+    }
+
+    app-search-recipe .p-select-label,
+    app-search-user .p-select-label {
+        font-size: 1.05rem;
+        padding: 0.85rem 1rem;
+    }
+
+    app-search-recipe .p-select-dropdown,
+    app-search-user .p-select-dropdown {
+        width: 3rem;
+    }
+
+    app-filter-recipe .p-button {
+        min-height: 48px;
+        min-width: 48px;
+    }
 }

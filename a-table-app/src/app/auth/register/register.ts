@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Router, RouterLink } from '@angular/router';
@@ -6,20 +6,21 @@ import { NgClass } from '@angular/common';
 import { Message } from 'primeng/message';
 import { User } from '../../dto/User';
 import { switchMap } from 'rxjs';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 @Component({
     selector: 'app-register',
-    templateUrl: './register.component.html',
-    styleUrls: ['../auth.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './register.html',
+    styleUrls: ['../auth.scss'],
     imports: [
         ReactiveFormsModule,
         RouterLink,
         NgClass,
         Message
-    ]
+    ],
+    changeDetection: ChangeDetectionStrategy.Eager
 })
-export class RegisterComponent {
+export class Register {
 
     formSignUp = new FormGroup({
         email: new FormControl('', [Validators.required, Validators.email]),
@@ -29,11 +30,8 @@ export class RegisterComponent {
         lastName: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]),
     });
 
-    constructor(
-        private readonly authService: AuthService,
-        private router: Router
-    ) {
-    }
+    private readonly authService = inject(AuthService);
+    private readonly router = inject(Router);
 
     signUp() {
         const {
@@ -63,7 +61,7 @@ export class RegisterComponent {
             .subscribe({
                 next: () => this.router.navigateByUrl('/'),
                 error: (err) => this.formSignUp.setErrors({
-                        error: err?.error?.message ?? 'Une erreur s\'est produite'
+                        error: getErrorMessage(err, 'Une erreur s\'est produite')
                     })
             });
     }

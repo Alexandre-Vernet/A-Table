@@ -37,7 +37,7 @@ public class AuthService {
     UserMapper userMapper;
 
 
-    public AuthResponse loginUser(LoginRequest loginRequest) {
+    public String loginUser(LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.getEmail(),
@@ -54,7 +54,7 @@ public class AuthService {
             userRepository.save(userEntity);
         }
 
-        return new AuthResponse(jwtToken);
+        return jwtToken;
     }
 
     public User registerUser(User user) {
@@ -63,6 +63,10 @@ public class AuthService {
             throw new UserAlreadyExistException();
         }
 
+        // A client could otherwise supply the id of an existing account; since UserEntity uses
+        // IDENTITY generation, a non-null id makes Spring Data JPA merge into (overwrite) that
+        // row instead of inserting a new one, hijacking the targeted account.
+        user.setId(null);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setIsAccountActive(true);
         UserEntity userEntity = userRepository.save(userMapper.dtoToEntity(user));

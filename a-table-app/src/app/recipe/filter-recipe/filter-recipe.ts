@@ -1,31 +1,30 @@
-import { ChangeDetectionStrategy, Component, Input, Output } from '@angular/core';
-import { Subject } from 'rxjs';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { categories } from '../categories';
 import { Popover } from 'primeng/popover';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 
 @Component({
     selector: 'app-filter-recipe',
     imports: [
         Popover,
-        Button,
+        ButtonDirective,
     ],
     templateUrl: './filter-recipe.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './filter-recipe.scss'
+    styleUrl: './filter-recipe.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FilterRecipe {
 
     @Input() label: string;
-    @Output() category = new Subject<string>();
+    @Output() category = new EventEmitter<string>();
 
     categories = categories;
 
     filterCategory(value: string) {
-        this.category.next(value);
+        this.category.emit(value);
     }
 
     resetFilter() {
-        this.category.next(null);
+        this.category.emit(null);
     }
 }

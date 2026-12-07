@@ -1,16 +1,20 @@
 package com.a_table.config.mapper;
 
 import com.a_table.ingredient.Ingredient;
-import com.a_table.recipe.Recipe;
-import com.a_table.recipestep.RecipeStep;
-import com.a_table.user.User;
 import com.a_table.ingredient.IngredientEntity;
+import com.a_table.recipe.Recipe;
 import com.a_table.recipe.RecipeEntity;
+import com.a_table.recipestep.RecipeStep;
 import com.a_table.recipestep.RecipeStepEntity;
+import com.a_table.user.User;
 import com.a_table.user.UserEntity;
 import com.a_table.utils.ImageUtils;
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Component;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.Base64;
@@ -21,113 +25,80 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Mapper(componentModel = "spring")
+public abstract class RecipeMapper {
 
-@Component
-public class RecipeMapper {
+    @Autowired
+    protected IngredientMapper ingredientMapper;
 
-    @Resource
-    IngredientMapper ingredientMapper;
+    @Autowired
+    protected RecipeStepMapper recipeStepMapper;
 
-    @Resource
-    RecipeStepMapper recipeStepMapper;
+    @Mapping(target = "image", qualifiedByName = "imageBytesToBase64")
+    @Mapping(target = "imageBytes", ignore = true)
+    @Mapping(target = "user", qualifiedByName = "toUserSummary")
+    @Mapping(target = "ingredients", qualifiedByName = "ingredientsToDto")
+    @Mapping(target = "steps", qualifiedByName = "stepsToDto")
+    public abstract Recipe entityToDto(RecipeEntity recipeEntity);
 
-    public Recipe entityToDto(RecipeEntity recipeEntity) {
-        return Recipe.builder()
-                .id(recipeEntity.getId())
-                .name(recipeEntity.getName())
-                .nbPerson(recipeEntity.getNbPerson())
-                .category(recipeEntity.getCategory())
-                .preparationTime(recipeEntity.getPreparationTime())
-                .cookingTime(recipeEntity.getCookingTime())
-                .note(recipeEntity.getNote())
-                .image(recipeEntity.getImage() != null ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(recipeEntity.getImage()) : null)
-                .user(
-                        User.builder()
-                                .id(recipeEntity.getUser().getId())
-                                .lastName(recipeEntity.getUser().getLastName())
-                                .firstName(recipeEntity.getUser().getFirstName())
-                                .build()
-                )
-                .ingredients(
-                        recipeEntity.getIngredients().stream()
-                                .map(ingredient ->
-                                        Ingredient.builder()
-                                                .id(ingredient.getId())
-                                                .name(ingredient.getName())
-                                                .quantity(ingredient.getQuantity())
-                                                .unit(ingredient.getUnit())
-                                                .build()
-                                )
-                                .toList()
-                )
-                .steps(
-                        recipeEntity.getSteps().stream()
-                                .map(step ->
-                                        RecipeStep.builder()
-                                                .id(step.getId())
-                                                .stepNumber(step.getStepNumber())
-                                                .description(step.getDescription())
-                                                .build()
-                                )
-                                .toList()
-                )
-                .build();
-    }
+    public abstract List<Recipe> entityToDtoList(List<RecipeEntity> recipeEntityList);
 
-    public RecipeEntity dtoToEntity(Recipe recipe) {
-        RecipeEntity recipeEntity = RecipeEntity.builder()
-                .id(recipe.getId())
-                .name(recipe.getName())
-                .nbPerson(recipe.getNbPerson())
-                .category(recipe.getCategory())
-                .preparationTime(recipe.getPreparationTime())
-                .cookingTime(recipe.getCookingTime())
-                .note(recipe.getNote())
-                .image(recipe.getImageBytes())
-                .user(
-                        recipe.getUser() != null ?
-                                UserEntity.builder()
-                                        .id(recipe.getUser().getId())
-                                        .lastName(recipe.getUser().getLastName())
-                                        .firstName(recipe.getUser().getFirstName())
-                                        .build() : null
-                )
-                .build();
+    @Mapping(target = "image", source = "imageBytes")
+    @Mapping(target = "user", qualifiedByName = "toUserEntitySummary")
+    @Mapping(target = "ingredients", ignore = true)
+    @Mapping(target = "steps", ignore = true)
+    @Mapping(target = "recipeSaved", ignore = true)
+    public abstract RecipeEntity dtoToEntity(Recipe recipe);
 
-        List<IngredientEntity> ingredients = recipe.getIngredients().stream()
-                .map(ingredient ->
-                        IngredientEntity.builder()
-                                .id(ingredient.getId())
-                                .name(ingredient.getName())
-                                .quantity(ingredient.getQuantity())
-                                .unit(ingredient.getUnit())
-                                .recipe(recipeEntity)
-                                .build()
-                )
-                .toList();
+    @AfterMapping
+    protected void linkChildren(Recipe recipe, @MappingTarget RecipeEntity recipeEntity) {
+        List<IngredientEntity> ingredients = ingredientMapper.dtoToEntity(recipe.getIngredients());
+        ingredients.forEach(i -> i.setRecipe(recipeEntity));
         recipeEntity.setIngredients(ingredients);
 
-        List<RecipeStepEntity> steps = recipe.getSteps().stream()
-                .map(step ->
-                        RecipeStepEntity.builder()
-                                .id(step.getId())
-                                .stepNumber(step.getStepNumber())
-                                .description(step.getDescription())
-                                .recipe(recipeEntity)
-                                .build()
-                )
-                .toList();
+        List<RecipeStepEntity> steps = recipeStepMapper.dtoToEntity(recipe.getSteps());
+        steps.forEach(s -> s.setRecipe(recipeEntity));
         recipeEntity.setSteps(steps);
-
-        return recipeEntity;
     }
 
-    public List<Recipe> entityToDtoList(List<RecipeEntity> recipeEntityList) {
-        return recipeEntityList.stream()
-                .map(this::entityToDto)
-                .toList();
+    @Named("imageBytesToBase64")
+    protected String imageBytesToBase64(byte[] image) {
+        return image != null ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(image) : null;
     }
 
+    @Named("toUserSummary")
+    protected User toUserSummary(UserEntity userEntity) {
+        if (userEntity == null) {
+            return null;
+        }
+        return User.builder()
+                .id(userEntity.getId())
+                .lastName(userEntity.getLastName())
+                .firstName(userEntity.getFirstName())
+                .build();
+    }
+
+    @Named("toUserEntitySummary")
+    protected UserEntity toUserEntitySummary(User user) {
+        if (user == null) {
+            return null;
+        }
+        return UserEntity.builder()
+                .id(user.getId())
+                .lastName(user.getLastName())
+                .firstName(user.getFirstName())
+                .build();
+    }
+
+    @Named("ingredientsToDto")
+    protected List<Ingredient> ingredientsToDto(List<IngredientEntity> ingredientEntities) {
+        return ingredientMapper.entityToDtoList(ingredientEntities);
+    }
+
+    @Named("stepsToDto")
+    protected List<RecipeStep> stepsToDto(List<RecipeStepEntity> recipeStepEntities) {
+        return recipeStepMapper.entityToDtoList(recipeStepEntities);
+    }
 
     public void concat(Recipe recipe, RecipeEntity existingRecipeEntity) {
         if (recipe.getName() != null) {
@@ -186,7 +157,11 @@ public class RecipeMapper {
                     existing.setQuantity(dto.getQuantity());
                     existing.setUnit(dto.getUnit());
                 } else {
+                    // dto.getId() is non-null here but doesn't match any ingredient already on
+                    // this recipe (e.g. spoofed, or belonging to another recipe entirely) - force
+                    // a fresh insert rather than letting JPA merge into an unrelated existing row.
                     IngredientEntity newEntity = ingredientMapper.dtoToEntity(dto);
+                    newEntity.setId(null);
                     newEntity.setRecipe(existingRecipeEntity);
                     existingRecipeEntity.getIngredients().add(newEntity);
                 }
@@ -195,7 +170,7 @@ public class RecipeMapper {
 
         if (recipe.getSteps() != null) {
             if (existingRecipeEntity.getSteps() == null) {
-                existingRecipeEntity.setIngredients(new ArrayList<>());
+                existingRecipeEntity.setSteps(new ArrayList<>());
             }
 
             Map<Long, RecipeStepEntity> existingById = existingRecipeEntity.getSteps()
@@ -217,7 +192,9 @@ public class RecipeMapper {
                     existing.setDescription(dto.getDescription());
                     existing.setStepNumber(dto.getStepNumber());
                 } else {
+                    // Same spoofed/foreign-id guard as for ingredients above.
                     RecipeStepEntity newEntity = recipeStepMapper.dtoToEntity(dto);
+                    newEntity.setId(null);
                     newEntity.setRecipe(existingRecipeEntity);
                     existingRecipeEntity.getSteps().add(newEntity);
                 }

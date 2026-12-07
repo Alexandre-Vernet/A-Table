@@ -3,6 +3,7 @@ package com.a_table.recipe;
 import com.a_table.ingredient.Ingredient;
 import com.a_table.recipestep.RecipeStep;
 import com.a_table.user.User;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
@@ -48,8 +49,12 @@ public class Recipe {
 
     private String note;
 
+    @Valid
+    @Builder.Default
     private List<Ingredient> ingredients = new ArrayList<>();
 
+    @Valid
+    @Builder.Default
     private List<RecipeStep> steps = new ArrayList<>();
 
     private User user;

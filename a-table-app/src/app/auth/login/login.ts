@@ -1,26 +1,26 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Router, RouterLink } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { Message } from 'primeng/message';
-import { ForgotPasswordComponent } from '../forgot-password/forgot-password.component';
+import { ForgotPassword } from '../forgot-password/forgot-password';
 import { User } from '../../dto/User';
 
 @Component({
     selector: 'app-login',
-    templateUrl: './login.component.html',
-    styleUrls: ['../auth.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './login.html',
+    styleUrls: ['../auth.scss'],
     imports: [
         ReactiveFormsModule,
         RouterLink,
         NgClass,
         Message,
-        ForgotPasswordComponent
-    ]
+        ForgotPassword
+    ],
+    changeDetection: ChangeDetectionStrategy.Eager
 })
-export class LoginComponent {
+export class Login {
 
     formSignIn = new FormGroup({
         email: new FormControl('', [Validators.required, Validators.email]),
@@ -29,11 +29,8 @@ export class LoginComponent {
 
     showDialogForgotPassword: boolean;
 
-    constructor(
-        private readonly authService: AuthService,
-        private router: Router
-    ) {
-    }
+    private readonly authService = inject(AuthService);
+    private readonly router = inject(Router);
 
     signIn() {
         const {

@@ -1,14 +1,5 @@
 import { Routes } from '@angular/router';
-import { ListRecipes } from './recipe/list-recipes/list-recipes';
-import { ViewRecipe } from './recipe/view-recipe/view-recipe';
-import { CreateRecipe } from "./recipe/create-recipe/create-recipe";
-import { LoginComponent } from './auth/login/login.component';
-import { RegisterComponent } from './auth/register/register.component';
-import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
 import { authGuard } from './auth/auth.guard';
-import { UserProfile } from './user/user-profile/user-profile';
-import { RecipesSaved } from './recipe/recipes-saved/recipes-saved';
-import { SettingsComponent } from './auth/settings/settings.component';
 
 export const routes: Routes = [
     {
@@ -16,25 +7,25 @@ export const routes: Routes = [
         children: [
             {
                 path: 'list-recipes',
-                component: ListRecipes,
+                loadComponent: () => import('./recipe/list-recipes/list-recipes').then(m => m.ListRecipes),
             },
             {
                 path: 'view-recipe/:id',
-                component: ViewRecipe,
+                loadComponent: () => import('./recipe/view-recipe/view-recipe').then(m => m.ViewRecipe),
             },
             {
                 path: 'create-recipe',
-                component: CreateRecipe,
+                loadComponent: () => import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
                 canActivate: [authGuard]
             },
             {
                 path: 'update-recipe/:id',
-                component: CreateRecipe,
+                loadComponent: () => import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
                 canActivate: [authGuard]
             },
             {
                 path: 'recipes-saved',
-                component: RecipesSaved,
+                loadComponent: () => import('./recipe/recipes-saved/recipes-saved').then(m => m.RecipesSaved),
                 canActivate: [authGuard]
             },
             {
@@ -48,11 +39,11 @@ export const routes: Routes = [
         children: [
             {
                 path: 'user-profile/:id',
-                component: UserProfile
+                loadComponent: () => import('./user/user-profile/user-profile').then(m => m.UserProfile)
             },
             {
                 path: 'settings',
-                component: SettingsComponent,
+                loadComponent: () => import('./auth/settings/settings').then(m => m.Settings),
                 canActivate: [authGuard]
             },
         ]
@@ -62,15 +53,15 @@ export const routes: Routes = [
         children: [
             {
                 path: 'login',
-                component: LoginComponent
+                loadComponent: () => import('./auth/login/login').then(m => m.Login)
             },
             {
                 path: 'register',
-                component: RegisterComponent
+                loadComponent: () => import('./auth/register/register').then(m => m.Register)
             },
             {
                 path: 'reset-password',
-                component: ResetPasswordComponent
+                loadComponent: () => import('./auth/reset-password/reset-password').then(m => m.ResetPassword)
             },
             {
                 path: '**',

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { Paginator, PaginatorState } from "primeng/paginator";
 import { TimeConvertPipe } from "../../pipes/time-convert-pipe";
 import { TitleCasePipe } from "@angular/common";
@@ -6,7 +6,6 @@ import { TruncateRecipeNamePipe } from "../../pipes/truncate-recipe-name-pipe";
 import { Paginate } from '../../dto/Paginate';
 import { Recipe } from '../../dto/Recipe';
 import { RouterLink } from '@angular/router';
-import { Subject } from 'rxjs';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { LoaderService } from '../../services/loader.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,8 +21,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
         ProgressSpinner
     ],
     templateUrl: './recipe-grid.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './recipe-grid.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RecipeGrid implements OnInit {
 
@@ -36,17 +35,14 @@ export class RecipeGrid implements OnInit {
         last: false,
     };
 
-    @Input() showRecipeDetails: boolean = true;
+    @Input() showRecipeDetails = true;
 
-    @Output() goToPage = new Subject<number>();
+    @Output() goToPage = new EventEmitter<number>();
 
     isLoading = true;
 
-    constructor(
-        private readonly loaderService: LoaderService,
-        private readonly destroyRef: DestroyRef
-    ) {
-    }
+    private readonly loaderService = inject(LoaderService);
+    private readonly destroyRef = inject(DestroyRef);
 
     ngOnInit() {
         this.loaderService.loading$
@@ -58,7 +54,7 @@ export class RecipeGrid implements OnInit {
         window.scroll(0, 0);
         this.recipes.pageSize = event.rows;
         if (event.page >= 0 && event.page < this.recipes.totalPages) {
-            this.goToPage.next(event.page);
+            this.goToPage.emit(event.page);
         }
     }
 }

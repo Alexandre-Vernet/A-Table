@@ -1,10 +1,10 @@
-import { Component, HostListener, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, OnInit, ViewEncapsulation } from '@angular/core';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe } from '../../dto/Recipe';
 import { RouterLink } from '@angular/router';
 import { NgClass } from "@angular/common";
 import { SearchRecipe } from "../search-recipe/search-recipe";
-import { Button } from "primeng/button";
+import { ButtonDirective } from "primeng/button";
 import { Paginate } from '../../dto/Paginate';
 import { FilterRecipe } from '../filter-recipe/filter-recipe';
 import { Subject } from 'rxjs';
@@ -19,14 +19,14 @@ import { AlertService } from '../../services/alert.service';
     imports: [
         RouterLink,
         SearchRecipe,
-        Button,
+        ButtonDirective,
         NgClass,
         FilterRecipe,
         RecipeGrid
     ],
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.Eager,
-    encapsulation: ViewEncapsulation.None
+    encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ListRecipes implements OnInit {
 
@@ -47,11 +47,8 @@ export class ListRecipes implements OnInit {
     showButtonAddRecipe = true;
     private lastScrollPosition: number;
 
-    constructor(
-        private readonly recipeService: RecipeService,
-        private readonly alertService: AlertService
-    ) {
-    }
+    private readonly recipeService = inject(RecipeService);
+    private readonly alertService = inject(AlertService);
 
     ngOnInit() {
         this.getRecipes();

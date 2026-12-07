@@ -1,5 +1,5 @@
 <div class="container">
-    <div class="flex justify-content-center align-items-center mt-1 gap-4 mb-3">
+    <div class="search-filter-row flex justify-content-center align-items-center mt-1 gap-4 mb-3">
         <app-search-recipe class="flex-1" [hideOverlay$]="hideOverlay$" [searchUser$]="searchUser$"
                            (searchRecipes$)="searchRecipes($event)"></app-search-recipe>
         <app-filter-recipe (category)="filter($event)"></app-filter-recipe>
@@ -10,11 +10,12 @@
     <div class="btn-add-recipe-wrapper" [ngClass]="{
     'hide-button': !showButtonAddRecipe
   }">
-        <p-button
+        <button pButton
             [routerLink]="['/', 'recipe', 'create-recipe']"
             size="large"
-            icon="pi pi-plus"
+            iconOnly
             [rounded]="true">
-        </p-button>
+            <i class="pi pi-plus"></i>
+        </button>
     </div>
 </div>

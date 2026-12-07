@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { User } from '../../dto/User';
@@ -10,6 +10,7 @@ import { tap } from 'rxjs';
 import { FilterRecipe } from '../../recipe/filter-recipe/filter-recipe';
 import { Filter } from '../../dto/Filter';
 import { RecipeGrid } from '../../recipe/recipe-grid/recipe-grid';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 @Component({
     selector: 'app-user-profile',
@@ -19,8 +20,8 @@ import { RecipeGrid } from '../../recipe/recipe-grid/recipe-grid';
     ],
     templateUrl: './user-profile.html',
     styleUrl: './user-profile.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    encapsulation: ViewEncapsulation.None
+    encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class UserProfile implements OnInit {
 
@@ -36,14 +37,11 @@ export class UserProfile implements OnInit {
 
     filterCategory: string;
 
-    constructor(
-        private readonly router: Router,
-        private readonly route: ActivatedRoute,
-        private readonly userService: UserService,
-        private readonly recipeService: RecipeService,
-        private readonly alertService: AlertService
-    ) {
-    }
+    private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
+    private readonly userService = inject(UserService);
+    private readonly recipeService = inject(RecipeService);
+    private readonly alertService = inject(AlertService);
 
     ngOnInit() {
         const userId = this.route.snapshot.params['id'];
@@ -56,7 +54,7 @@ export class UserProfile implements OnInit {
             )
             .subscribe({
                 error: (err => {
-                    this.alertService.showError(err?.error?.message ?? 'Impossible d\'accéder à cette page');
+                    this.alertService.showError(getErrorMessage(err, 'Impossible d\'accéder à cette page'));
                     this.router.navigate(['/']);
                 })
             });
@@ -72,7 +70,7 @@ export class UserProfile implements OnInit {
     }
 
 
-    private getRecipesUser(page: number = 0) {
+    private getRecipesUser(page = 0) {
         const filter: Filter = {
             page,
             size: this.recipes.pageSize,

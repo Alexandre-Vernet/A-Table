@@ -7,9 +7,17 @@
     gap: 10px;
 }
 
+@media (min-width: 768px) {
+    .recipes-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 24px;
+    }
+}
+
 .center-vertical-horizontal {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 70vh;
+    margin: 0 auto;
 }

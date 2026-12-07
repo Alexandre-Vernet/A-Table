@@ -24,8 +24,8 @@ import { AlertService } from '../../services/alert.service';
     ],
     templateUrl: './recipes-saved.html',
     styleUrl: './recipes-saved.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    encapsulation: ViewEncapsulation.None
+    encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RecipesSaved implements OnInit {
 
@@ -41,13 +41,9 @@ export class RecipesSaved implements OnInit {
     search = new FormControl('');
     filterCategory: string;
 
-    destroyRef = inject(DestroyRef);
-
-    constructor(
-        private readonly recipeSaved: RecipeSavedService,
-        private alertService: AlertService
-    ) {
-    }
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly recipeSaved = inject(RecipeSavedService);
+    private readonly alertService = inject(AlertService);
 
     ngOnInit() {
         this.getSavedRecipes();

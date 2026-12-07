@@ -3,6 +3,7 @@ package com.a_table.auth;
 import com.a_table.user.User;
 import com.a_table.exception.JwtTokenExpiredException;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,10 +23,19 @@ public class AuthController {
     @Resource
     JwtService jwtService;
 
+    @Resource
+    AuthCookieService authCookieService;
+
 
     @PostMapping("/login")
-    public AuthResponse authenticateUser(@RequestBody LoginRequest request) {
-        return authService.loginUser(request);
+    public void authenticateUser(@RequestBody LoginRequest request, HttpServletResponse response) {
+        String jwt = authService.loginUser(request);
+        authCookieService.addAccessTokenCookie(response, jwt);
+    }
+
+    @PostMapping("/logout")
+    public void logout(HttpServletResponse response) {
+        authCookieService.clearAccessTokenCookie(response);
     }
 
     @PostMapping("/register")

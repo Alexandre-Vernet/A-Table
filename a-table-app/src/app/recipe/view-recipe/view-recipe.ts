@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe } from '../../dto/Recipe';
@@ -6,13 +7,14 @@ import { TitleCasePipe } from '@angular/common';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { TimeConvertPipe } from "../../pipes/time-convert-pipe";
 import { AlertService } from "../../services/alert.service";
-import { Button } from "primeng/button";
+import { ButtonDirective } from "primeng/button";
 import { ConfirmDialog } from "primeng/confirmdialog";
 import { ConfirmationService } from "primeng/api";
 import { UserService } from '../../services/user.service';
 import { User } from '../../dto/User';
 import { RecipeSavedService } from '../../services/recipe-saved.service';
 import { catchError, combineLatest, of, switchMap } from 'rxjs';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 @Component({
     selector: 'app-view-recipe',
@@ -24,15 +26,15 @@ import { catchError, combineLatest, of, switchMap } from 'rxjs';
         TabPanels,
         TabPanel,
         TimeConvertPipe,
-        Button,
+        ButtonDirective,
         ConfirmDialog,
         RouterLink
     ],
     templateUrl: './view-recipe.html',
     styleUrl: './view-recipe.scss',
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.Eager,
-    providers: [ConfirmationService]
+    providers: [ConfirmationService],
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ViewRecipe implements OnInit {
 
@@ -43,16 +45,14 @@ export class ViewRecipe implements OnInit {
 
     isRecipeSaved = false;
 
-    constructor(
-        private readonly route: ActivatedRoute,
-        private readonly router: Router,
-        private readonly recipeService: RecipeService,
-        private readonly recipeSaved: RecipeSavedService,
-        private readonly alertService: AlertService,
-        private readonly confirmationService: ConfirmationService,
-        private readonly userService: UserService
-    ) {
-    }
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly recipeService = inject(RecipeService);
+    private readonly recipeSaved = inject(RecipeSavedService);
+    private readonly alertService = inject(AlertService);
+    private readonly confirmationService = inject(ConfirmationService);
+    private readonly userService = inject(UserService);
 
     ngOnInit() {
         const recipeId = this.route.snapshot.params['id'];
@@ -70,13 +70,14 @@ export class ViewRecipe implements OnInit {
             this.userService.user$
                 .pipe(catchError(() => of(null)))
         ])
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: ([isRecipeSaved, user]) => {
                     this.isRecipeSaved = isRecipeSaved;
                     this.user = user;
                 },
                 error: (err => {
-                    this.alertService.showError(err?.error?.message ?? 'Impossible d\'accéder à cette recette');
+                    this.alertService.showError(getErrorMessage(err, 'Impossible d\'accéder à cette recette'));
                     this.router.navigate(['/']);
                 })
             });
@@ -86,20 +87,19 @@ export class ViewRecipe implements OnInit {
         this.router.navigate(['recipe', 'update-recipe', this.recipe.id]);
     }
 
-    showDialogDeleteRecipe(recipe: Recipe) {
+    showDialogDeleteRecipe(event: Event, recipe: Recipe) {
         this.confirmationService.confirm({
             target: event.target as EventTarget,
             message: 'Voulez-vous vraiment supprimer cette recette ?',
             header: 'Supprimer la recette',
             icon: 'pi pi-info-circle',
-            rejectLabel: 'Cancel',
             rejectButtonProps: {
-                label: 'Cancel',
+                label: 'Annuler',
                 severity: 'secondary',
                 outlined: true,
             },
             acceptButtonProps: {
-                label: 'Delete',
+                label: 'Supprimer',
                 severity: 'danger',
             },
 
@@ -114,7 +114,7 @@ export class ViewRecipe implements OnInit {
                     this.router.navigate(['/']);
                     this.alertService.showSuccess('Recette supprimée avec succès');
                 },
-                error: (err => this.alertService.showError(err?.error?.message ?? 'Impossible de supprimer cette recette'))
+                error: (err => this.alertService.showError(getErrorMessage(err, 'Impossible de supprimer cette recette')))
             })
     }
 

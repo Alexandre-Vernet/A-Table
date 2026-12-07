@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { AlertComponent } from "./shared/alert/alert.component";
 import { SwPush, SwUpdate } from "@angular/service-worker";
@@ -13,20 +13,20 @@ import { UserService } from './services/user.service';
     selector: 'app-root',
     imports: [RouterOutlet, AlertComponent, Navbar, NgClass],
     templateUrl: './app.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './app.scss',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class App implements OnInit {
 
     showNavbar = true;
 
-    constructor(
-        private readonly sw: SwPush,
-        private readonly swUpdate: SwUpdate,
-        private readonly router: Router,
-        private readonly destroyRef: DestroyRef,
-        private readonly userService: UserService
-    ) {
+    private readonly sw = inject(SwPush);
+    private readonly swUpdate = inject(SwUpdate);
+    private readonly router = inject(Router);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly userService = inject(UserService);
+
+    constructor() {
         if (environment.production) {
             // Force refresh PWA
             this.swUpdate.checkForUpdate();
