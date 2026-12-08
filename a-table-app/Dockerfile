@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY a-table-app/package*.json ./
 
-RUN npm install --production
+RUN npm ci
 
 COPY a-table-app/. .
 

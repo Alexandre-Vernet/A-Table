@@ -1,6 +1,7 @@
 version: '3'
 services:
   a-table-app:
+    container_name: a-table-app
     image: alexv31/a-table:app
     networks:
       - a-table-network
@@ -8,6 +9,7 @@ services:
       - "3010:80"
 
   a-table-api:
+    container_name: a-table-api
     image: alexv31/a-table:api
     depends_on:
       - a-table-db
@@ -39,6 +41,7 @@ services:
       - "4010:80"
 
   a-table-db:
+    container_name: a-table-db
     image: postgres:17
     restart: always
     networks:
